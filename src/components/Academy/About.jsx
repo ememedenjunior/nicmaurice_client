@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FaHeartbeat,
@@ -28,8 +28,11 @@ import {
   FaFlask,
 } from "react-icons/fa";
 import Footer from "./Footer";
+import api, { errorMessage } from "../../utils/api";
 import { Header } from "./Header";
 
+import useSite from "../../hooks/useSite";
+import { SiteIcon, SOCIAL_STYLES } from "../../utils/siteIcons";
 const AboutUsSection = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -138,157 +141,36 @@ const AboutUsSection = () => {
   ];
 
   // Statistics
-  const statistics = [
-    {
-      value: "25+",
-      label: "Years of Excellence",
-      icon: <FaChartLine />,
-      color: "bg-blue-500",
-    },
-    {
-      value: "5,000+",
-      label: "Nurses Graduated",
-      icon: <FaGraduationCap />,
-      color: "bg-purple-500",
-    },
-    {
-      value: "94%",
-      label: "NCLEX Pass Rate",
-      icon: <FaShieldAlt />,
-      color: "bg-green-500",
-    },
-    {
-      value: "96%",
-      label: "Employment Rate",
-      icon: <FaUsers />,
-      color: "bg-amber-500",
-    },
-    {
-      value: "50+",
-      label: "Clinical Partners",
-      icon: <FaHandsHelping />,
-      color: "bg-red-500",
-    },
-    {
-      value: "N2.5M+",
-      label: "Research Funding",
-      icon: <FaFlask />,
-      color: "bg-indigo-500",
-    },
-  ];
+  const { content: site } = useSite();
+  const STAT_COLORS = ["bg-blue-500", "bg-purple-500", "bg-green-500", "bg-amber-500", "bg-red-500", "bg-indigo-500"];
+  const statistics = (site.stats || []).map((st, i) => ({
+    ...st,
+    color: st.color || STAT_COLORS[i % STAT_COLORS.length],
+    icon: <SiteIcon name={st.icon} fallback={FaChartLine} />,
+  }));
 
   // Leadership Team
-  const leadershipTeam = [
-    {
-      name: "Prof. Mildred John",
-      title: "Fmr. Dean, Faculty of Allied Health Science, Uni. of Calabar",
-      expertise: "Nursing Education & Leadership",
-      education: "RN, PhD",
-      experience: "35 years",
-      quote:
-        "We don't just teach nursing; we cultivate healers, leaders, and innovators.",
-      imageColor: "bg-blue-100",
-    },
-    {
-      name: "Dr. Augustina Chikaodili Isabu",
-      title: "Department of Community Health Nursing",
-      expertise: "Community Health Nursing",
-      education: "PhD Community Health Science, PhD Public Health Education",
-      experience: "30+ years",
-      quote:
-        "Hands-on experience transforms theoretical knowledge into clinical excellence.",
-      imageColor: "bg-purple-100",
-    },
-    {
-      name: "Dr. Akon Emmanunel Ndiok",
-      title: "Lecturer, Department of Nursing Science",
-      expertise: "Medical Surgical Nursing/Cancer and Terminal Diseases Palliative Care",
-      education: "RN, PhD",
-      experience: "20+ years",
-      quote:
-        "Research is the bridge between current practice and future possibilities.",
-      imageColor: "bg-green-100",
-    },
-  ];
+  const leadershipTeam = site.leadership || [];
 
   // Testimonials
-  const testimonials = [
-    {
-      name: "Jessica Martinez",
-      role: "BSN Graduate, Class of 2023",
-      current: "ICU Nurse, City General Hospital",
-      quote:
-        "The simulation labs and clinical rotations prepared me perfectly for real-world nursing challenges.",
-      rating: 5,
-    },
-    {
-      name: "David Wilson",
-      role: "MSN Student",
-      current: "Nurse Practitioner Track",
-      quote:
-        "The faculty mentorship and research opportunities have been life-changing for my career.",
-      rating: 5,
-    },
-    {
-      name: "Maria Garcia",
-      role: "Alumni, Class of 2018",
-      current: "Nurse Manager, Children's Hospital",
-      quote:
-        "The leadership skills I gained continue to guide my nursing practice every day.",
-      rating: 5,
-    },
-  ];
+  const testimonials = site.testimonials || [];
 
   // Contact Information
+  const contact = site.contact || {};
   const contactInfo = [
-    {
-      icon: <FaMapMarkerAlt />,
-      title: "Visit Us",
-      details: [
-        "123 Health Sciences Drive",
-        "Medical District, City, State 12345",
-      ],
-      color: "text-blue-600",
-    },
-    {
-      icon: <FaPhone />,
-      title: "Call Us",
-      details: ["Admissions: (555) 123-4567", "General: (555) 987-6543"],
-      color: "text-green-600",
-    },
-    {
-      icon: <FaEnvelope />,
-      title: "Email Us",
-      details: [
-        "Admissions: admissions@nursing.edu",
-        "General: info@nursing.edu",
-      ],
-      color: "text-purple-600",
-    },
-    {
-      icon: <FaClock />,
-      title: "Office Hours",
-      details: [
-        "Monday-Friday: 8:00 AM - 6:00 PM",
-        "Saturday: 9:00 AM - 1:00 PM",
-      ],
-      color: "text-amber-600",
-    },
-  ];
+    { icon: <FaMapMarkerAlt />, title: "Visit Us", details: contact.address || [], color: "text-blue-600" },
+    { icon: <FaPhone />, title: "Call Us", details: contact.phones || [], color: "text-green-600" },
+    { icon: <FaEnvelope />, title: "Email Us", details: contact.emails || [], color: "text-purple-600" },
+    { icon: <FaClock />, title: "Office Hours", details: contact.hours || [], color: "text-amber-600" },
+  ].filter((c) => c.details.length);
 
   // Social Media
-  const socialMedia = [
-    { icon: <FaFacebook />, name: "Facebook", color: "bg-blue-600", link: "#" },
-    { icon: <FaTwitter />, name: "Twitter", color: "bg-sky-500", link: "#" },
-    { icon: <FaLinkedin />, name: "LinkedIn", color: "bg-blue-700", link: "#" },
-    {
-      icon: <FaInstagram />,
-      name: "Instagram",
-      color: "bg-pink-600",
-      link: "#",
-    },
-    { icon: <FaYoutube />, name: "YouTube", color: "bg-red-600", link: "#" },
-  ];
+  const socialMedia = (site.social || [])
+    .filter((x) => SOCIAL_STYLES[x.name])
+    .map((x) => {
+      const Icon = SOCIAL_STYLES[x.name].icon;
+      return { name: x.name, link: x.url, color: SOCIAL_STYLES[x.name].color, icon: <Icon /> };
+    });
 
   // Form Handler
   const handleInputChange = (e) => {
@@ -299,21 +181,30 @@ const AboutUsSection = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (window.location.hash === "#contact") {
+      setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), 300);
+    }
+  }, []);
+
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Simulate form submission
-    setFormSubmitted(true);
-    setTimeout(() => {
-      setFormSubmitted(false);
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        subject: "",
-        message: "",
-        studentType: "prospective",
-      });
-    }, 3000);
+    if (sending) return;
+    setSending(true);
+    setFormError("");
+    try {
+      await api.post("/contact", formData);
+      setFormSubmitted(true);
+      setFormData({ name: "", email: "", phone: "", subject: "", message: "", studentType: "prospective" });
+      setTimeout(() => setFormSubmitted(false), 6000);
+    } catch (err) {
+      setFormError(errorMessage(err, "We could not send your message. Please try again."));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -646,7 +537,7 @@ const AboutUsSection = () => {
             </motion.div>
 
             {/* Contact Form */}
-            <motion.div variants={itemVariants}>
+            <motion.div id="contact" className="scroll-mt-24" variants={itemVariants}>
               <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">
                   Send Us a Message
@@ -793,13 +684,20 @@ const AboutUsSection = () => {
                         />
                       </div>
 
+                      {formError && (
+                        <div role="alert" className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">
+                          {formError}
+                        </div>
+                      )}
+
                       <motion.button
                         type="submit"
+                        disabled={sending}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold rounded-xl hover:shadow-lg transition-all flex items-center justify-center space-x-2"
+                        className="w-full disabled:opacity-60 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold rounded-xl hover:shadow-lg transition-all flex items-center justify-center space-x-2"
                       >
-                        <span>Send Message</span>
+                        <span>{sending ? "Sending…" : "Send Message"}</span>
                         <FaPaperPlane />
                       </motion.button>
 

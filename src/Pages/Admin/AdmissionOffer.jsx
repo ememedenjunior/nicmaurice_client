@@ -1,4 +1,6 @@
 // AdmissionsDashboard.jsx
+import SiteContentLink from "../../components/SiteContentLink";
+import ChangePasswordButton from "../../components/ChangePasswordButton";
 import React, { useState, useEffect } from "react";
 import {
   Search,
@@ -362,7 +364,9 @@ const AdmissionsDashboard = () => {
 
                 {/* Logout Button */}
                 <div className="relative">
-                  <motion.button
+                  <SiteContentLink />
+<ChangePasswordButton endpoint="/admin/change-password" className="px-3 py-2 mr-2 text-sm font-medium text-gray-700 hover:text-blue-600" />
+<motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => setShowLogoutConfirm(!showLogoutConfirm)}

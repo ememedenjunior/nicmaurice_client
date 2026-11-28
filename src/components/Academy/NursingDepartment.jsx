@@ -30,6 +30,8 @@ import {
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
+import useSite from "../../hooks/useSite";
+import { SiteIcon } from "../../utils/siteIcons";
 const NursingDepartment = () => {
   const [activeProgram, setActiveProgram] = useState("bsn");
   const [expandedFaculty, setExpandedFaculty] = useState(null);
@@ -80,237 +82,26 @@ const NursingDepartment = () => {
   };
 
   // Nursing Programs
-  const nursingPrograms = [
-    {
-      id: "bsn",
-      title: "Bachelor of Science in Nursing (BSN)",
-      duration: "4 years",
-      credits: "120 credits",
-      description:
-        "Comprehensive program preparing students for RN licensure with strong clinical foundation",
-      icon: <FaGraduationCap />,
-      color: "from-blue-500 to-blue-600",
-      stats: {
-        acceptance: "85%",
-        graduation: "92%",
-        nclex: "94%",
-        employment: "96%",
-      },
-      curriculum: [
-        "Fundamentals of Nursing Practice",
-        "Anatomy & Physiology",
-        "Pharmacology",
-        "Pathophysiology",
-        "Medical-Surgical Nursing",
-        "Pediatric Nursing",
-        "Obstetric Nursing",
-        "Psychiatric Nursing",
-        "Community Health Nursing",
-        "Nursing Leadership",
-      ],
-      admissions: {
-        requirements: [
-          "High School Diploma",
-          "Minimum 3.0 GPA",
-          "Prerequisite Courses",
-          "TEAS Exam",
-        ],
-        deadline: "April 15, 2024",
-      },
-    },
-    {
-      id: "adn",
-      title: "Associate Degree in Nursing (ADN)",
-      duration: "2 years",
-      credits: "72 credits",
-      description:
-        "Fast-track program for entry-level nursing positions leading to RN licensure",
-      icon: <FaUserNurse />,
-      color: "from-purple-500 to-purple-600",
-      stats: {
-        acceptance: "78%",
-        graduation: "88%",
-        nclex: "91%",
-        employment: "94%",
-      },
-      curriculum: [
-        "Nursing Fundamentals",
-        "Adult Health Nursing",
-        "Maternal-Child Nursing",
-        "Mental Health Nursing",
-        "Pharmacology Basics",
-        "Clinical Rotations",
-      ],
-    },
-    {
-      id: "msn",
-      title: "Master of Science in Nursing (MSN)",
-      duration: "2-3 years",
-      credits: "36-48 credits",
-      description: "Advanced practice nursing with specialization tracks",
-      icon: <FaUserMd />,
-      color: "from-emerald-500 to-emerald-600",
-      stats: {
-        acceptance: "65%",
-        graduation: "90%",
-        certification: "95%",
-        employment: "98%",
-      },
-      tracks: [
-        "Family Nurse Practitioner",
-        "Nurse Anesthetist",
-        "Nurse Educator",
-        "Nurse Administrator",
-        "Clinical Nurse Specialist",
-      ],
-    },
-    {
-      id: "dnp",
-      title: "Doctor of Nursing Practice (DNP)",
-      duration: "3-4 years",
-      credits: "60+ credits",
-      description: "Highest level of nursing practice education",
-      icon: <FaChartLine />,
-      color: "from-rose-500 to-rose-600",
-      stats: {
-        acceptance: "60%",
-        graduation: "88%",
-        publication: "85%",
-        leadership: "90%",
-      },
-      focus: [
-        "Evidence-Based Practice",
-        "Healthcare Leadership",
-        "Health Policy",
-        "Clinical Scholarship",
-        "Quality Improvement",
-      ],
-    },
-  ];
+  const { content: site } = useSite();
+  const nursingPrograms = (site.programs || []).map((p) => ({
+    ...p,
+    stats: p.stats || {},
+    curriculum: p.curriculum || [],
+    admissions: { requirements: [], ...(p.admissions || {}) },
+    icon: <SiteIcon name={p.icon} />,
+  }));
 
   // Specializations
-  const specializations = [
-    {
-      id: "pediatric",
-      title: "Pediatric Nursing",
-      icon: <FaBaby />,
-      description: "Care for infants, children, and adolescents",
-      color: "bg-pink-500",
-      courses: 8,
-      clinical: "Children's Hospital",
-    },
-    {
-      id: "critical",
-      title: "Critical Care Nursing",
-      icon: <FaHeartbeat />,
-      description: "Intensive care unit specialization",
-      color: "bg-red-500",
-      courses: 10,
-      clinical: "ICU/ER",
-    },
-    {
-      id: "psychiatric",
-      title: "Psychiatric Nursing",
-      icon: <FaBrain />,
-      description: "Mental health and behavioral care",
-      color: "bg-indigo-500",
-      courses: 7,
-      clinical: "Mental Health Center",
-    },
-    {
-      id: "oncology",
-      title: "Oncology Nursing",
-      icon: <FaProcedures />,
-      description: "Cancer patient care and treatment",
-      color: "bg-purple-500",
-      courses: 9,
-      clinical: "Cancer Center",
-    },
-    {
-      id: "geriatric",
-      title: "Geriatric Nursing",
-      icon: <FaHandsHelping />,
-      description: "Elderly patient care and management",
-      color: "bg-amber-500",
-      courses: 6,
-      clinical: "Senior Care Facility",
-    },
-    {
-      id: "community",
-      title: "Community Health",
-      icon: <FaClinicMedical />,
-      description: "Public health and prevention",
-      color: "bg-green-500",
-      courses: 8,
-      clinical: "Community Clinics",
-    },
-  ];
+  const specializations = (site.specializations || []).map((x) => ({
+    ...x,
+    icon: <SiteIcon name={x.icon} />,
+  }));
 
   // Faculty Members
-  const faculty = [
-    {
-      id: 1,
-      name: "Dr. Sarah Johnson",
-      title: "Department Chair",
-      specialty: "Nursing Education",
-      education: "PhD in Nursing Education, Johns Hopkins University",
-      experience: "25 years",
-      research: "Clinical Simulation Effectiveness",
-      imageColor: "bg-blue-100",
-      publications: 45,
-    },
-    {
-      id: 2,
-      name: "Prof. Michael Chen",
-      title: "Director of Clinical Education",
-      specialty: "Critical Care Nursing",
-      education: "DNP, University of Pennsylvania",
-      experience: "18 years",
-      research: "ICU Patient Outcomes",
-      imageColor: "bg-purple-100",
-      publications: 32,
-    },
-    {
-      id: 3,
-      name: "Dr. Maria Rodriguez",
-      title: "Pediatric Nursing Lead",
-      specialty: "Pediatric Oncology",
-      education: "PhD in Nursing, University of California",
-      experience: "22 years",
-      research: "Childhood Cancer Survivorship",
-      imageColor: "bg-pink-100",
-      publications: 38,
-    },
-    {
-      id: 4,
-      name: "Prof. James Wilson",
-      title: "Simulation Lab Director",
-      specialty: "Clinical Simulation",
-      education: "EdD in Health Education, Columbia University",
-      experience: "15 years",
-      research: "VR in Nursing Education",
-      imageColor: "bg-emerald-100",
-      publications: 28,
-    },
-  ];
+  const faculty = site.faculty || [];
 
   // Clinical Partners
-  const clinicalPartners = [
-    { name: "City General Hospital", type: "Level I Trauma Center", beds: 750 },
-    {
-      name: "Children's Medical Center",
-      type: "Pediatric Specialty",
-      beds: 300,
-    },
-    { name: "University Medical Center", type: "Teaching Hospital", beds: 600 },
-    { name: "Mental Health Institute", type: "Psychiatric Care", beds: 200 },
-    { name: "Community Health Network", type: "Primary Care", clinics: 12 },
-    {
-      name: "Veterans Affairs Hospital",
-      type: "Government Facility",
-      beds: 450,
-    },
-  ];
+  const clinicalPartners = site.partners || [];
 
   // Resources
   const resources = [

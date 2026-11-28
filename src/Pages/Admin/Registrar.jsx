@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import SiteContentLink from "../../components/SiteContentLink";
+import ChangePasswordButton from "../../components/ChangePasswordButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
@@ -510,7 +512,9 @@ const RegistrarDashboard = () => {
                 <FaCog className="text-gray-600 dark:text-gray-400 text-xl" />
               </button>
 
-              <button
+              <SiteContentLink />
+<ChangePasswordButton endpoint="/admin/change-password" className="px-3 py-2 mr-2 text-sm font-medium text-gray-700 hover:text-blue-600" />
+<button
                 onClick={() => setShowLogoutConfirm(true)}
                 className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
               >

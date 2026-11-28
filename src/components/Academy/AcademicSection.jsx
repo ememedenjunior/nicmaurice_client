@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FaDollarSign,
@@ -32,16 +32,19 @@ import { Header } from "./Header";
 import Footer from "./Footer";
 import { Link } from "react-router-dom";
 
+import useSite from "../../hooks/useSite";
+import { SiteIcon, iconFor } from "../../utils/siteIcons";
+const withIcons = (list) => (list || []).map((x) => ({ ...x, icon: <SiteIcon name={x.icon} /> }));
 const AdmissionsSection = () => {
   const [activeTab, setActiveTab] = useState("requirements");
   const [expandedSection, setExpandedSection] = useState(null);
   const [calculatorValues, setCalculatorValues] = useState({
-    tuition: 18000,
+    tuition: 0,
     housing: "on-campus",
     mealPlan: "standard",
     credits: 15,
-    scholarships: 5000,
-    financialAid: 3000,
+    scholarships: 0,
+    financialAid: 0,
   });
 
   // Animation Variants
@@ -81,319 +84,60 @@ const AdmissionsSection = () => {
   };
 
   // Admission Requirements
+  const { content: site } = useSite();
+  const ar = site.admissionRequirements || {};
   const admissionRequirements = {
     bsn: {
-      academic: [
-        {
-          requirement: "High School Diploma/GED",
-          status: "required",
-          icon: <FaGraduationCap />,
-        },
-        {
-          requirement: "Minimum 3.0 GPA",
-          status: "required",
-          icon: <FaChartLine />,
-        },
-        {
-          requirement: "SAT Score: 1150+ or ACT: 24+",
-          status: "recommended",
-          icon: <FaBook />,
-        },
-        {
-          requirement: "Biology & Chemistry Courses",
-          status: "required",
-          icon: <FaStethoscope />,
-        },
-        {
-          requirement: "Algebra & Statistics",
-          status: "required",
-          icon: <FaCalculator />,
-        },
-      ],
-      documentation: [
-        {
-          requirement: "Completed Application",
-          status: "required",
-          icon: <FaFileAlt />,
-        },
-        {
-          requirement: "Official Transcripts",
-          status: "required",
-          icon: <FaBookOpen />,
-        },
-        {
-          requirement: "Personal Statement",
-          status: "required",
-          icon: <FaUserGraduate />,
-        },
-        {
-          requirement: "2 Letters of Recommendation",
-          status: "required",
-          icon: <FaUsers />,
-        },
-        {
-          requirement: "TEAS Exam Scores",
-          status: "required",
-          icon: <FaClipboardCheck />,
-        },
-        {
-          requirement: "Immunization Records",
-          status: "required",
-          icon: <FaHeartbeat />,
-        },
-        {
-          requirement: "CPR Certification",
-          status: "required",
-          icon: <FaShieldAlt />,
-        },
-        {
-          requirement: "Background Check",
-          status: "required",
-          icon: <FaShieldAlt />,
-        },
-      ],
-      deadlines: [
-        { term: "Fall 2024", date: "April 15, 2024", status: "upcoming" },
-        { term: "Spring 2025", date: "October 15, 2024", status: "open" },
-        { term: "Summer 2025", date: "February 15, 2025", status: "future" },
-      ],
+      academic: withIcons(ar.bsn?.academic),
+      documentation: withIcons(ar.bsn?.documentation),
+      deadlines: ar.bsn?.deadlines || [],
     },
-    transfer: {
-      requirements: [
-        "Minimum 2.8 college GPA",
-        "Completed prerequisite courses",
-        "Good standing at previous institution",
-        "Transfer credit evaluation",
-      ],
-      deadlines: [
-        { term: "Fall 2024", date: "June 1, 2024" },
-        { term: "Spring 2025", date: "November 1, 2024" },
-      ],
-    },
-    international: {
-      requirements: [
-        "TOEFL: 80+ or IELTS: 6.5+",
-        "Credential evaluation",
-        "Financial documentation",
-        "Student visa",
-      ],
-    },
+    transfer: { requirements: [], deadlines: [], ...(ar.transfer || {}) },
+    international: { requirements: [], ...(ar.international || {}) },
   };
 
   // Tuition & Fees
+  const tu = site.tuition || {};
+  const CUR = tu.currency || "$";
   const tuitionData = {
-    bsn: {
-      perCredit: 1200,
-      fullTime: 18000,
-      partTime: 9000,
-      fees: [
-        { name: "Technology Fee", amount: 500, per: "semester" },
-        { name: "Lab Fees", amount: 750, per: "semester" },
-        { name: "Clinical Fees", amount: 1000, per: "year" },
-        { name: "Student Services", amount: 350, per: "semester" },
-        { name: "Health Insurance", amount: 1200, per: "year" },
-      ],
-      paymentOptions: [
-        { name: "Full Payment", discount: "2% discount" },
-        { name: "Payment Plan", installments: "4 installments" },
-        { name: "Financial Aid", type: "Federal/State" },
-        { name: "Loans", type: "Federal/Private" },
-      ],
-    },
-    comparison: [
-      {
-        school: "State University",
-        tuition: 25000,
-        nclex: "89%",
-        employment: "91%",
-      },
-      {
-        school: "Private College",
-        tuition: 45000,
-        nclex: "92%",
-        employment: "94%",
-      },
-      {
-        school: "Community College",
-        tuition: 15000,
-        nclex: "86%",
-        employment: "88%",
-      },
-      {
-        school: "Our Program",
-        tuition: 18000,
-        nclex: "94%",
-        employment: "96%",
-        highlight: true,
-      },
-    ],
+    bsn: { perCredit: 0, fullTime: 0, partTime: 0, fees: [], paymentOptions: [], ...(tu.bsn || {}) },
+    comparison: tu.comparison || [],
   };
 
   // Financial Aid
+  const fa = site.financialAid || {};
+  // start the cost calculator from the tuition the server publishes
+  useEffect(() => {
+    if (tuitionData.bsn.fullTime) setCalculatorValues((v) => ({ ...v, tuition: tuitionData.bsn.fullTime }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tuitionData.bsn.fullTime]);
+
   const financialAid = {
-    scholarships: [
-      {
-        name: "Academic Excellence",
-        amount: 5000,
-        requirements: "3.5+ GPA",
-        deadline: "March 1",
-      },
-      {
-        name: "Nursing Leadership",
-        amount: 3000,
-        requirements: "Leadership experience",
-        deadline: "April 15",
-      },
-      {
-        name: "Diversity in Nursing",
-        amount: 4000,
-        requirements: "Underrepresented group",
-        deadline: "February 15",
-      },
-      {
-        name: "Community Service",
-        amount: 2500,
-        requirements: "100+ service hours",
-        deadline: "May 1",
-      },
-    ],
-    grants: [
-      {
-        name: "Federal Pell Grant",
-        amount: "Up to $6,895",
-        type: "Need-based",
-      },
-      {
-        name: "State Nursing Grant",
-        amount: "Up to $3,000",
-        type: "State program",
-      },
-      { name: "Institutional Grant", amount: "Varies", type: "Merit-based" },
-    ],
-    workStudy: [
-      { position: "Clinical Assistant", hours: "10-15/week", pay: "$15/hour" },
-      { position: "Research Assistant", hours: "10-20/week", pay: "$18/hour" },
-      { position: "Tutor", hours: "5-10/week", pay: "$20/hour" },
-      { position: "Library Assistant", hours: "10-15/week", pay: "$14/hour" },
-    ],
+    scholarships: fa.scholarships || [],
+    grants: fa.grants || [],
+    workStudy: fa.workStudy || [],
   };
 
   // Accommodation Options
+  const ac = site.accommodation || {};
   const accommodationOptions = {
-    onCampus: [
-      {
-        name: "North Residence Hall",
-        type: "Traditional Dorm",
-        price: 4500,
-        per: "semester",
-        features: [
-          "Shared room",
-          "Community bathroom",
-          "Study lounges",
-          "Laundry facilities",
-          "24/7 security",
-        ],
-        amenities: [FaWifi, FaUtensils, FaDumbbell, FaUsers],
-        availability: "Limited",
-      },
-      {
-        name: "Health Sciences Suites",
-        type: "Suite-style",
-        price: 6500,
-        per: "semester",
-        features: [
-          "Private bedroom",
-          "Shared living room",
-          "Kitchenette",
-          "Private bathroom",
-          "Study rooms",
-        ],
-        amenities: [FaWifi, FaUtensils, FaBed, FaUsers],
-        availability: "Available",
-      },
-      {
-        name: "Graduate Apartments",
-        type: "Apartment",
-        price: 8500,
-        per: "semester",
-        features: [
-          "Private apartment",
-          "Full kitchen",
-          "Living area",
-          "Private bathroom",
-          "Parking included",
-        ],
-        amenities: [FaWifi, FaUtensils, FaBed, FaDumbbell],
-        availability: "Waitlist",
-      },
-    ],
-    offCampus: [
-      {
-        name: "University Heights",
-        distance: "0.5 miles",
-        price: 1200,
-        type: "Studio",
-      },
-      {
-        name: "Campus Court",
-        distance: "0.8 miles",
-        price: 900,
-        type: "Shared",
-      },
-      {
-        name: "Med Student Housing",
-        distance: "1.2 miles",
-        price: 1100,
-        type: "1 Bedroom",
-      },
-      {
-        name: "Nursing Co-op",
-        distance: "1.5 miles",
-        price: 800,
-        type: "Co-living",
-      },
-    ],
-    mealPlans: [
-      {
-        name: "Basic Plan",
-        meals: "10/week",
-        price: 1800,
-        features: ["Dining hall access", "Take-out options"],
-      },
-      {
-        name: "Standard Plan",
-        meals: "14/week",
-        price: 2200,
-        features: ["All dining halls", "Guest passes", "Flex dollars"],
-      },
-      {
-        name: "Premium Plan",
-        meals: "Unlimited",
-        price: 2800,
-        features: [
-          "All dining options",
-          "Guest passes",
-          "$300 flex",
-          "Late-night dining",
-        ],
-      },
-    ],
+    onCampus: (ac.onCampus || []).map((h) => ({ ...h, features: h.features || [], amenities: (h.amenities || []).map((n) => iconFor(n, FaUsers)) })),
+    offCampus: ac.offCampus || [],
+    mealPlans: (ac.mealPlans || []).map((m) => ({ ...m, features: m.features || [] })),
   };
 
   // Calculate total cost
   const calculateTotalCost = () => {
-    const baseTuition = calculatorValues.tuition;
-    const housingCost = calculatorValues.housing === "on-campus" ? 4500 : 1200;
-    const mealCost =
-      calculatorValues.mealPlan === "standard"
-        ? 2200
-        : calculatorValues.mealPlan === "premium"
-          ? 2800
-          : 1800;
-    const fees = 2600; // Estimated fees
+    const onCampus = accommodationOptions.onCampus[0]?.price || 0;
+    const offCampus = accommodationOptions.offCampus[0]?.price || 0;
+    const housingCost = calculatorValues.housing === "on-campus" ? onCampus : offCampus;
+    const plans = accommodationOptions.mealPlans;
+    const plan = plans.find((p) => p.name.toLowerCase().startsWith(calculatorValues.mealPlan)) || plans[0];
+    const mealCost = plan?.price || 0;
+    const fees = tuitionData.bsn.fees.reduce((sum, f) => sum + (f.amount || 0), 0);
 
     return (
-      baseTuition +
+      calculatorValues.tuition +
       housingCost +
       mealCost +
       fees -
@@ -686,7 +430,7 @@ const AdmissionsSection = () => {
                     <div className="grid grid-cols-3 gap-4 mb-6">
                       <div className="text-center">
                         <div className="text-3xl font-bold">
-                          ${tuitionData.bsn.fullTime.toLocaleString()}
+                          {CUR}{tuitionData.bsn.fullTime.toLocaleString()}
                         </div>
                         <div className="text-blue-200 text-sm mt-1">
                           Full-time
@@ -694,7 +438,7 @@ const AdmissionsSection = () => {
                       </div>
                       <div className="text-center">
                         <div className="text-3xl font-bold">
-                          ${tuitionData.bsn.partTime.toLocaleString()}
+                          {CUR}{tuitionData.bsn.partTime.toLocaleString()}
                         </div>
                         <div className="text-blue-200 text-sm mt-1">
                           Part-time
@@ -702,7 +446,7 @@ const AdmissionsSection = () => {
                       </div>
                       <div className="text-center">
                         <div className="text-3xl font-bold">
-                          ${tuitionData.bsn.perCredit}
+                          {CUR}{tuitionData.bsn.perCredit}
                         </div>
                         <div className="text-blue-200 text-sm mt-1">
                           Per credit
@@ -731,7 +475,7 @@ const AdmissionsSection = () => {
                             </div>
                           </div>
                           <div className="font-bold text-gray-900">
-                            ${fee.amount}
+                            {CUR}{fee.amount}
                           </div>
                         </div>
                       ))}
@@ -758,7 +502,7 @@ const AdmissionsSection = () => {
                               {scholarship.name}
                             </h4>
                             <div className="text-2xl font-bold text-blue-600 mt-2">
-                              ${scholarship.amount.toLocaleString()}
+                              {CUR}{scholarship.amount.toLocaleString()}
                             </div>
                           </div>
                           <FaPercentage className="text-blue-400 text-xl" />
@@ -821,7 +565,7 @@ const AdmissionsSection = () => {
                                     : "text-gray-700"
                                 }`}
                               >
-                                ${school.tuition.toLocaleString()}
+                                {CUR}{school.tuition.toLocaleString()}
                               </span>
                             </td>
                             <td className="p-4">
@@ -897,7 +641,7 @@ const AdmissionsSection = () => {
 
                           <div className="mb-6">
                             <div className="text-3xl font-bold text-gray-900 mb-2">
-                              ${housing.price.toLocaleString()}
+                              {CUR}{housing.price.toLocaleString()}
                             </div>
                             <div className="text-gray-500 text-sm">
                               Per {housing.per}
@@ -953,7 +697,7 @@ const AdmissionsSection = () => {
                           {plan.name}
                         </h4>
                         <div className="text-3xl font-bold text-gray-900 mb-4">
-                          ${plan.price.toLocaleString()}
+                          {CUR}{plan.price.toLocaleString()}
                           <span className="text-sm text-gray-500 font-normal">
                             {" "}
                             / semester
@@ -1011,8 +755,8 @@ const AdmissionsSection = () => {
                           <span className="mr-2 text-gray-500">$</span>
                           <input
                             type="range"
-                            min="15000"
-                            max="25000"
+                            min={Math.round(tuitionData.bsn.fullTime * 0.5)}
+                            max={Math.round(tuitionData.bsn.fullTime * 1.5)}
                             step="1000"
                             value={calculatorValues.tuition}
                             onChange={(e) =>
@@ -1024,7 +768,7 @@ const AdmissionsSection = () => {
                             className="flex-1"
                           />
                           <span className="ml-4 text-xl font-bold text-gray-900">
-                            ${calculatorValues.tuition.toLocaleString()}
+                            {CUR}{calculatorValues.tuition.toLocaleString()}
                           </span>
                         </div>
                       </div>
@@ -1063,7 +807,7 @@ const AdmissionsSection = () => {
                             >
                               <div className="font-medium">{option.label}</div>
                               <div className="text-sm text-gray-600">
-                                ${option.price}/semester
+                                {CUR}{option.price}/semester
                               </div>
                             </button>
                           ))}
@@ -1093,7 +837,7 @@ const AdmissionsSection = () => {
                           <div className="flex justify-between text-sm text-gray-600">
                             <span>$0</span>
                             <span className="font-bold">
-                              ${calculatorValues.scholarships.toLocaleString()}
+                              {CUR}{calculatorValues.scholarships.toLocaleString()}
                             </span>
                             <span>$10,000</span>
                           </div>
@@ -1120,7 +864,7 @@ const AdmissionsSection = () => {
                           <div className="flex justify-between text-sm text-gray-600">
                             <span>$0</span>
                             <span className="font-bold">
-                              ${calculatorValues.financialAid.toLocaleString()}
+                              {CUR}{calculatorValues.financialAid.toLocaleString()}
                             </span>
                             <span>$10,000</span>
                           </div>
@@ -1166,13 +910,13 @@ const AdmissionsSection = () => {
                           <div className="flex justify-between">
                             <span>Scholarships</span>
                             <span className="font-bold text-green-300">
-                              -${calculatorValues.scholarships.toLocaleString()}
+                              -{CUR}{calculatorValues.scholarships.toLocaleString()}
                             </span>
                           </div>
                           <div className="flex justify-between">
                             <span>Financial Aid</span>
                             <span className="font-bold text-green-300">
-                              -${calculatorValues.financialAid.toLocaleString()}
+                              -{CUR}{calculatorValues.financialAid.toLocaleString()}
                             </span>
                           </div>
                         </div>
@@ -1181,7 +925,7 @@ const AdmissionsSection = () => {
                       <div className="pt-4 border-t border-white/20">
                         <div className="flex justify-between text-xl font-bold">
                           <span>Total Cost</span>
-                          <span>${calculateTotalCost().toLocaleString()}</span>
+                          <span>{CUR}{calculateTotalCost().toLocaleString()}</span>
                         </div>
                         <div className="text-sm text-blue-200 mt-2">
                           Per academic year

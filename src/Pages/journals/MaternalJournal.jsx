@@ -23,6 +23,7 @@ import {
   MdChildCare,
   MdPregnantWoman,
   MdHeartBroken,
+  MdPolicy,
 } from "react-icons/md";
 import { FaBaby } from "react-icons/fa";
 

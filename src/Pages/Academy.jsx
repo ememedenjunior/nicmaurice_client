@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+
+import useSite from "../hooks/useSite";
+import { SiteIcon } from "../utils/siteIcons";import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   FaStar,
@@ -29,37 +31,11 @@ export const AcademyPage = () => {
     setIsVisible(true);
   }, []);
 
-  const nursingPrograms = [
-    {
-      title: "Nursing Fundamentals",
-      duration: "6 Months",
-      level: "Beginner",
-      icon: <FaStethoscope className="h-6 w-6" />,
-      features: ["Basic Patient Care", "Vital Signs", "Medical Terminology"],
-    },
-    {
-      title: "Critical Care Nursing",
-      duration: "8 Months",
-      level: "Intermediate",
-      icon: <FaHeartbeat className="h-6 w-6" />,
-      features: ["Emergency Response", "ICU Protocols", "Life Support Systems"],
-    },
-    {
-      title: "Advanced Practice Nursing",
-      duration: "12 Months",
-      level: "Advanced",
-      icon: <FaUserNurse className="h-6 w-6" />,
-      features: ["Clinical Diagnosis", "Treatment Planning", "Case Management"],
-    },
-
-    {
-      title: "Pediatric Nursing",
-      duration: "7 Months",
-      level: "Specialized",
-      icon: <FaHandsHelping className="h-6 w-6" />,
-      features: ["Child Development", "Pediatric Meds", "Family-Centered Care"],
-    },
-  ];
+  const { content: site } = useSite();
+  const nursingPrograms = (site.homePrograms || []).map((p) => ({
+    ...p,
+    icon: <SiteIcon name={p.icon} className="h-6 w-6" />,
+  }));
 
   const features = [
     {
@@ -91,32 +67,7 @@ export const AcademyPage = () => {
     },
   ];
 
-  const testimonials = [
-    {
-      name: "Dr. Sarah Johnson, RN, PhD",
-      role: "Chief Nursing Officer",
-      content:
-        "The clinical simulations and evidence-based approach gave our nurses confidence in real-world scenarios. Highly recommended for professional development.",
-      rating: 5,
-      hospital: "St. Mary's Medical Center",
-    },
-    {
-      name: "Michael Chen, BSN, RN",
-      role: "Recent Graduate",
-      content:
-        "The flexible schedule allowed me to work while studying. The NCLEX prep materials were invaluable for passing my exam on the first try.",
-      rating: 5,
-      hospital: "Memorial Hospital",
-    },
-    {
-      name: "Maria Rodriguez, MSN, FNP",
-      role: "Family Nurse Practitioner",
-      content:
-        "Advanced practice courses provided the depth I needed for my FNP certification. The mentorship program was exceptional.",
-      rating: 5,
-      hospital: "Community Health Clinic",
-    },
-  ];
+  const testimonials = site.homeTestimonials || [];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">

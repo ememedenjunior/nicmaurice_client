@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import ChangePasswordButton from "../ChangePasswordButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
@@ -472,6 +473,9 @@ const PortalDashboard = () => {
           : "bg-gradient-to-br from-blue-50/30 via-white to-purple-50/30"
       }`}
     >
+      {studentData?.mustChangePassword && (
+        <ChangePasswordButton endpoint="/student/change-password" openOnMount label="" className="hidden" />
+      )}
       {/* Temporary Notification */}
       <AnimatePresence>
         {tempNotification.show && (
@@ -809,7 +813,8 @@ const PortalDashboard = () => {
                 </div>
               </div>
               <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
-                <button
+                <ChangePasswordButton endpoint="/student/change-password" className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 rounded-lg" />
+<button
                   onClick={() => setShowLogoutConfirm(true)}
                   className="w-full px-4 py-3 text-left text-red-600 hover:bg-red-50 rounded-lg flex items-center"
                 >
