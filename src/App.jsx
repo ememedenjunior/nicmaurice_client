@@ -47,7 +47,7 @@ import Login from "./Pages/Admin/AdminLogin";
 import TeacherLoginPage from "./components/Teacher/Login";
 const TeacherDashboard = lazy(() => import("./components/Teacher/TeacherPortal"));
 const HRDashboard = lazy(() => import("./Pages/Admin/HrOfficer"));
-// import Seminar from "./Pages/Seminar";
+import Seminar from "./Pages/Seminar";
 const RegistrarDashboard = lazy(() => import("./Pages/Admin/Registrar"));
 const SiteContentEditor = lazy(() => import("./Pages/Admin/SiteContent"));
 
@@ -57,7 +57,7 @@ const App = () => {
       <Suspense fallback={<div style={{ padding: 40, textAlign: "center" }}>Loading…</div>}>
       <Routes>
         <Route path="/" element={<Home />} />
-        {/* <Route path="/seminar" element={<Seminar />} /> */}
+        <Route path="/seminar" element={<Seminar />} />
         <Route path="/academy" element={<AcademyPage />} />
         <Route
           path="/academy/specializations"
