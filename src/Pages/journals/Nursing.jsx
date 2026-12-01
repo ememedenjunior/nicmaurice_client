@@ -31,6 +31,8 @@ const NursingJournal = () => {
     { vol: "Vol. 1 No. 1", link: "https://drive.google.com/file/d/1G2Ny0EzrLYVIAMtLzTwvnl1L_q-q6tXO/view?usp=sharing", year: "2023" },
     { vol: "No. 013", link: "https://drive.google.com/file/d/1GnlHVApSoW8Fe3r9oFrpYrAEUxegOgfu/view?usp=drive_link", year: "2026" },
     { vol: "No. 014", link: "https://drive.google.com/file/d/1JlSmDpv2BfiaxAFDW25Y4MM7yevEhx6R/view?usp=drive_link", year: "2026" },
+    { vol: "No. 015", link: "https://drive.google.com/file/d/1CskvsVdN9V_o11TFlrIcNJUSaTpb4p3h/view?usp=drive_link", year: "2026" },
+
   ];
 
   // Animation variants
